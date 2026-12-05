@@ -1,0 +1,13 @@
+[
+  { "login": "admin01",  "name": "Avery Admin",          "what": "CATBERT roles Admin, User, EmulationUser; unit ADNO" },
+  { "login": "rmchem",   "name": "Casey Chemmanager",    "what": "CATBERT role RecruitmentManager; unit CHEM" },
+  { "login": "rmplant",  "name": "Jordan Plantmanager",  "what": "CATBERT role RecruitmentManager; units APLS, AANS" },
+  { "login": "staff01",  "name": "Taylor Staff",         "what": "CATBERT role User; unit ADNO" },
+  { "login": "chair01",  "name": "Morgan Chair",         "what": "No CATBERT role. Committee Chair on SYN-CHEM-101" },
+  { "login": "comm01",   "name": "Riley Member",         "what": "No CATBERT role. Committee Member on SYN-CHEM-101" },
+  { "login": "comm02",   "name": "Quinn Member",         "what": "No CATBERT role. Committee Member on SYN-PLS-201 and SYN-ANS-301" },
+  { "login": "fac01",    "name": "Jamie Faculty",        "what": "No CATBERT role. Faculty Member on SYN-CHEM-101" },
+  { "login": "rev01",    "name": "Rowan Reviewer",       "what": "No CATBERT role. Reviewer on SYN-CHEM-101, Faculty Member on SYN-PLS-201" },
+  { "login": "norole01", "name": "Drew Noaccess",        "what": "In CATBERT, no role, no committee" },
+  { "login": "ghost99",  "name": "(not in CATBERT)",     "what": "Login ID not in CATBERT" }
+]

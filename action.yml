@@ -1,0 +1,60 @@
+name: Recruitments legacy environment
+description: >
+  Builds ucdavis/Recruitments (ASP.NET WebForms, .NET 4.0) on a windows-2022 runner and runs it in IIS with
+  SQL Server Express, a fake CATBERT database, a fake CAS server and smtp4dev, seeded with synthetic data.
+inputs:
+  recruitments-commit:
+    description: Commit of github.com/ucdavis/Recruitments to build.
+    default: 31ee8826a09bb038e68071ad43d3cc35d56a73be
+  smoke:
+    description: Run scripts/07-smoke.ps1 (liveness check only) at the end; the step fails if any check fails.
+    default: 'true'
+outputs:
+  base-url:
+    description: The app (IIS site on port 80).
+    value: http://localhost
+  cas-url:
+    description: >
+      Fake CAS base (https, self-signed cert: ignore HTTPS errors). Staff login shortcut:
+      <cas-url>/devlogin?username=admin01&returnUrl=/Authorized/AdminIndex.aspx&app=http://localhost.
+      The app itself redirects browsers to https://cas.ucdavis.edu/cas/, which the hosts file points at the same server.
+    value: https://localhost/cas
+  mail-url:
+    description: smtp4dev web UI / API (mail sent by the app is captured here; SMTP on localhost:25).
+    value: http://localhost:5000
+runs:
+  using: composite
+  steps:
+    - name: Prerequisites (IIS, SQL Server Express, go-sqlcmd, nuget, smtp4dev)
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\bootstrap.ps1"; exit $LASTEXITCODE
+    - name: 00 pre-flight
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\00-prereqs.ps1"; exit $LASTEXITCODE
+    - name: 01 build
+      shell: powershell
+      env:
+        RECRUITMENTS_COMMIT: ${{ inputs.recruitments-commit }}
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\01-build.ps1" -Commit $env:RECRUITMENTS_COMMIT; exit $LASTEXITCODE
+    - name: 02 CATBERT
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\02-catbert.ps1"; exit $LASTEXITCODE
+    - name: 03 databases
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\03-database.ps1"; exit $LASTEXITCODE
+    - name: 04 config
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\04-config.ps1"; exit $LASTEXITCODE
+    - name: 05 IIS
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\05-iis.ps1"; exit $LASTEXITCODE
+    - name: Fake CAS
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\fake-cas\Install-FakeCas.ps1" -RegisterStartupTask; exit $LASTEXITCODE
+    - name: 06 seed
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\06-seed.ps1"; exit $LASTEXITCODE
+    - name: 07 smoke
+      if: inputs.smoke == 'true'
+      shell: powershell
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_ACTION_PATH\scripts\07-smoke.ps1"; exit $LASTEXITCODE

@@ -1,0 +1,38 @@
+name: selftest
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency:
+  group: selftest-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  selftest:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start timer
+        shell: pwsh
+        run: '"ACTION_START=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" >> $env:GITHUB_ENV'
+      - name: Recruitments legacy environment
+        id: env
+        uses: ./
+      - name: Action duration
+        shell: pwsh
+        run: |
+          $s = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [int64]$env:ACTION_START
+          $msg = 'Action took {0}m {1:D2}s ({2} s)' -f [math]::Floor($s / 60), ($s % 60), $s
+          Write-Host $msg
+          "### $msg" >> $env:GITHUB_STEP_SUMMARY
+          "base-url=${{ steps.env.outputs.base-url }} cas-url=${{ steps.env.outputs.cas-url }} mail-url=${{ steps.env.outputs.mail-url }}"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Playwright check
+        shell: pwsh
+        working-directory: selftest
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.48.2
+          npx playwright install chromium
+          node check.js
